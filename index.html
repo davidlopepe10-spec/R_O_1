@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daybook • 2027</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:0 4% 40px;max-width:1320px;background:#f6f5ef;color:#213e36;font:15px system-ui}header,nav,.row,form,li{display:flex;align-items:center;gap:10px}header{padding:24px 0}strong,h1,h2{font:normal 32px Georgia;margin:0}strong{letter-spacing:-1px}small,label,.tag{font:bold 11px system-ui;letter-spacing:1.6px;text-transform:uppercase}.push{margin-left:auto}
+button,input,textarea,select{font:inherit;color:inherit;border:1px solid #dcded5;background:#fffefa;border-radius:10px;padding:10px;min-width:0}button,select{cursor:pointer}button:hover,select:hover{background:#e7eee5}button:focus-visible{outline:3px solid #d07441}main{display:grid;grid-template-columns:1.8fr 1fr;gap:20px}section,dialog{background:#fffefa;border:1px solid #e1e1d8;border-radius:20px;overflow:hidden;color:inherit}article{position:relative;background:#e3eadd;height:151px;padding:32px}article svg{position:absolute;right:0;bottom:0;width:65%;height:100%}h1{font-size:clamp(38px,4vw,62px);position:relative;margin-top:6px}nav{padding:16px 22px}nav button{width:40px;font-size:20px;padding:6px}#grid{display:grid;grid-template-columns:repeat(7,1fr);padding:0 20px 20px;text-align:center}#grid small{padding:12px 0;color:#64766b}#grid button{height:clamp(66px,8vh,97px);border-radius:12px;border-color:transparent;font-size:18px;position:relative}#grid button:nth-child(7n),#grid button:nth-child(7n - 1){color:#aa5737}#grid button[aria-pressed=true],.primary{background:#245545;color:white}.primary:hover{background:#346d5b}i{position:absolute;bottom:14%;left:0;right:0}b{display:inline-block;background:#89b298;width:7px;height:7px;border-radius:50%;margin:0 2px}.bell{background:#ed9454}.note{background:#aba1dd}aside{padding:26px}h2{margin:7px 0 20px}.tag{color:#aa5737}label{display:block;margin:24px 0 10px}input,textarea{width:100%}input[type=time],input[type=checkbox]{width:auto;accent-color:#245545}textarea{resize:vertical;line-height:30px;background:repeating-linear-gradient(transparent 0 29px,#e1e5da 29px 30px);border:0;padding:0;border-radius:0}ul{list-style:none;padding:0;margin:6px 0}li{overflow-wrap:anywhere;padding:4px 0}li button{margin-left:auto;border:none}footer{font-size:13px;color:#56695f;margin-top:18px;flex-wrap:wrap}dialog{width:min(480px,92%);max-height:80vh;overflow:auto}dialog::backdrop{background:#1235}#results button{width:100%;text-align:left;margin-top:8px;white-space:pre-line;overflow-wrap:anywhere}#alerts button{margin-bottom:10px;background:#ffe3c6}summary{cursor:pointer}
+@media(max-width:850px){main{grid-template-columns:1fr}body{max-width:700px}header{flex-wrap:wrap}#grid{padding:0 6px 10px}#grid button{height:54px;padding:0}article{height:115px;padding:22px}nav{padding:10px}strong{font-size:26px}header small{display:none}aside{padding:18px}#grid small{font-size:10px}}
+</style>
+<header><svg width="34" height="34" viewBox="0 0 34 34"><rect width="34" height="34" rx="10" fill="#245545"/><path d="M7 10Q12 9 16 12V26Q12 23 7 24M27 10Q22 9 18 12V26Q22 23 27 24" fill="#fff9e6"/></svg><strong>Daybook</strong><small>2027</small><button class="push" id="find">Search</button><button id="backup">Backup</button></header>
+<div id="alerts" role="alert"></div>
+<main><section>
+<article><svg viewBox="0 0 500 160" preserveAspectRatio="none" aria-hidden="true">
+<circle cx="330" cy="60" r="39" fill="#efa362"/>
+<path fill="#b4c8b0" d="M0 160Q120 155 205 85T340 94Q435 22 500 50V160"/>
+<path fill="#789c83" d="M65 160Q210 60 325 110T500 75V160"/>
+<path fill="#426f5d" d="M145 160Q280 145 376 99T500 85V160"/>
+<path fill="#254f43" d="M276 160Q385 140 500 98V160"/>
+<g id="trees" fill="#254f43"></g>
+<path d="M160 44q7 -2 12 5q4 -7 12 -7M198 28q6 0 10 5q3 -6 9 -6" stroke="#456759" stroke-width="2" fill="none"/></svg>
+<small>2027 &nbsp; / &nbsp; Month view</small><h1 id="heading"></h1></article>
+<nav><button id="prev" aria-label="Previous month">‹</button><button id="next" aria-label="Next month">›</button><select id="month" class="push" aria-label="Select month"></select><button style="width:auto;font-size:14px;padding:10px" id="today">Today</button></nav>
+<div id="grid"></div>
+<div class="row" style="justify-content:center;font-size:13px;padding:8px 0 22px"><b></b> Tasks <b class="bell"></b> Reminders <b class="note"></b> Memo</div>
+</section>
+<section><aside><span class="tag" id="weekday"></span><h2 id="date"></h2>
+<label for="task">Daily tasks</label><form id="tasks"><input id="task" required placeholder="Add a task"><button class="primary" aria-label="Add task">＋</button></form><ul id="list"></ul>
+<label for="rem">Reminders</label><form id="reminders"><input type="time" id="time" required value="09:00"><input id="rem" required placeholder="Remind me"><button class="primary" aria-label="Add reminder">＋</button></form><ul id="times"></ul>
+<div style="color:#66756a;font-size:13px">Alerts appear here while the planner is open.</div>
+<label for="memo">Daily memo</label><textarea rows="6" id="memo" placeholder="Thoughts, ideas, little things…"></textarea>
+</aside></section></main>
+<footer class="row"><span id="status" role="status">Saved in this browser only</span><button class="push" id="notify">Enable notifications</button></footer>
+<dialog id="panel"><div class="row"><h2 id="title"></h2><button class="push" id="closePanel">Close</button></div><div id="body"></div></dialog>
+<script>
+const $=id=>document.getElementById(id), key='daybook-2027-v1', pad=n=>String(n).padStart(2,'0')
+const iso=d=>'2027-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()), now=new Date()
+let day=now.getFullYear()===2027?now:new Date(2027,0,1), data={}
+try{data=JSON.parse(localStorage.getItem(key)||'{}')}catch{$('status').textContent='Storage unavailable. Export a backup before leaving.'}
+const blank=()=>({tasks:[],reminders:[],memo:''}), current=()=>data[iso(day)]??=blank()
+function btn(text,fn){let el=document.createElement('button');el.textContent=text;el.onclick=fn;return el}
+function save(){
+ try{localStorage.setItem(key,JSON.stringify(data));$('status').textContent='Saved in this browser only'}catch{$('status').textContent='Save failed. Export a backup before leaving.'}
+ calendar()
+}
+for(let j=0;j<12;j++)$('month').add(new Option(new Date(2027,j).toLocaleString('en',{month:'long'}),j))
+for(let x of [375,398,418,440,462,485,499]){
+ let h=35+(x*13)%58
+ $('trees').innerHTML+='<path transform="translate('+x+' '+(142-(x-375)/4)+') scale('+h/100+')" d="M0 -100L-15 -48H-9L-22 -18H-3V0H3V-18H22L9 -48H15Z"/>'
+}
+function calendar(){
+ let m=day.getMonth(),grid=$('grid')
+ $('month').value=m;$('heading').textContent=$('month').selectedOptions[0].text
+ $('prev').disabled=m===0;$('next').disabled=m===11
+ grid.innerHTML='Mon Tue Wed Thu Fri Sat Sun'.split(' ').map(s=>'<small>'+s+'</small>').join('')+'<span></span>'.repeat((new Date(2027,m,1).getDay()+6)%7)
+ for(let n=1;n<=new Date(2027,m+1,0).getDate();n++){
+ let d=new Date(2027,m,n),a=data[iso(d)],el=btn(n,()=>select(d))
+ el.setAttribute('aria-pressed',n===day.getDate())
+ el.setAttribute('aria-label',d.toDateString())
+ if(d.toDateString()===new Date().toDateString())el.style.borderColor='#dd8544'
+ if(a)el.innerHTML+='<i>'+(a.tasks.length?'<b></b>':'')+(a.reminders.length?'<b class="bell"></b>':'')+(a.memo?'<b class="note"></b>':'')+'</i>'
+ grid.append(el)
+ }
+}
+function select(d){
+ day=d;calendar()
+ $('weekday').textContent=d.toLocaleString('en',{weekday:'long'})
+ $('date').textContent=d.toLocaleString('en-US',{month:'long',day:'numeric',year:'numeric'})
+ $('memo').value=current().memo
+ $('task').value=$('rem').value=''
+ rows();check()
+}
+function rows(){
+ for(let [type,id] of [['tasks','list'],['reminders','times']]){
+ let arr=current()[type];$(id).replaceChildren()
+ arr.forEach((item,i)=>{
+ let li=document.createElement('li'), box=document.createElement('input'),span=document.createElement('span')
+ box.type='checkbox';box.checked=item.done;box.setAttribute('aria-label','Complete '+item.text)
+ box.onchange=()=>{item.done=box.checked;save();rows();check()}
+ span.textContent=(item.time?item.time+'  ':'')+item.text
+ if(item.done)span.style.textDecoration='line-through'
+ let del=btn('×',()=>{arr.splice(i,1);save();rows();check()});del.setAttribute('aria-label','Delete '+item.text)
+ li.append(box,span,del);$(id).append(li)
+ })
+ }
+}
+for(let [type,id] of [['tasks','task'],['reminders','rem']])$(type).onsubmit=e=>{
+ e.preventDefault();let text=$(id).value.trim();if(!text)return
+ let arr=current()[type];arr.push({text,done:false,...(id==='rem'?{time:$('time').value}:{})})
+ if(id==='rem')arr.sort((a,b)=>a.time.localeCompare(b.time))
+ $(id).value='';save();rows();check()
+}
+$('memo').oninput=e=>{current().memo=e.target.value;save()}
+function move(m){select(new Date(2027,m,Math.min(day.getDate(),new Date(2027,m+1,0).getDate())))}
+$('prev').onclick=()=>move(day.getMonth()-1)
+$('next').onclick=()=>move(day.getMonth()+1)
+$('month').onchange=e=>move(+e.target.value)
+$('today').hidden=now.getFullYear()!==2027
+$('today').onclick=()=>select(new Date())
+$('notify').hidden=!window.Notification||Notification.permission==='granted'
+$('notify').onclick=async()=>{if(await Notification.requestPermission()==='granted')$('notify').hidden=true;else alert('Browser notifications are blocked. In-page alerts remain active.')}
+function check(){
+ $('alerts').replaceChildren()
+ for(let [date,a] of Object.entries(data))for(let r of a.reminders){
+ if(r.done||r.dismissed||new Date(date+'T'+r.time)>new Date())continue
+ let msg=date+' '+r.time+' · '+r.text
+ if(!r.sent&&window.Notification&&Notification.permission==='granted'){
+ try{new Notification('Daybook',{body:msg});r.sent=true;save()}catch{}
+ }
+ $('alerts').append(btn(msg,()=>select(new Date(date+'T12:00'))),btn('Dismiss',()=>{r.dismissed=true;save();check()}),document.createElement('br'))
+ }
+}
+setInterval(check,15000)
+document.addEventListener('visibilitychange',check)
+function modal(title,html){$('title').textContent=title;$('body').innerHTML=html;$('panel').showModal()}
+$('closePanel').onclick=()=>$('panel').close()
+$('find').onclick=()=>{
+ modal('Search 2027','<input id="query" placeholder="Tasks, reminders and memos"><div id="results"></div>')
+ $('query').focus()
+ function search(){
+ $('results').replaceChildren()
+ for(let k of Object.keys(data).sort()){
+ let a=data[k],s=[...a.tasks,...a.reminders].map(r=>(r.time||'')+' '+r.text).concat(a.memo).filter(t=>t&&t.toLowerCase().includes($('query').value.toLowerCase()))
+ if(s.length)$('results').append(btn(k+'\n'+s.join(' · '),()=>{$('panel').close();select(new Date(k+'T12:00'))}))
+ }
+ if(!$('results').children.length)$('results').textContent='No matching entries.'
+ }
+ $('query').oninput=search;search()
+}
+$('backup').onclick=()=>{
+ modal('Planner backup','<p>Save a private copy of all entries on your device.</p><button id="download">Download JSON</button><label for="restore">Restore from backup</label><input type="file" id="restore" accept=".json">')
+ $('download').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='daybook-2027.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)}
+ $('restore').onchange=async e=>{
+ try{
+ let obj=JSON.parse(await e.target.files[0].text())
+ if(!obj||typeof obj!=='object'||Array.isArray(obj)||!Object.entries(obj).every(([k,a])=>/^2027-\d\d-\d\d$/.test(k)&&iso(new Date(k+'T12:00'))===k&&typeof a.memo==='string'&&[a.tasks,a.reminders].every(arr=>Array.isArray(arr)&&arr.every(r=>typeof r.text==='string'&&typeof r.done==='boolean'))&&a.reminders.every(r=>typeof r.time==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(r.time))))throw Error()
+ if(confirm('Replace all current entries with this backup?')){data=obj;save();select(day);$('panel').close()}
+ }catch{alert('Invalid Daybook backup.')}
+ }
+}
+select(day)
+</script></html>
